@@ -7,6 +7,17 @@ generated service starts its own changelog; this one records the template's.
 
 ## [Unreleased]
 
+## [v0.17.0] - 2026-11-28
+
+A generated service takes the organization's layout, in which what a person reads stays apart
+from what an agent uses: unit tests sit in each package's `test/`, the check's sub-steps are
+agent tasks in the `agent` profile, and `build` writes to `bin/`. The module depends on
+`github.com/standards-lab/go-core v0.14.0` and `github.com/standards-lab/go-web-sdk v0.20.0`.
+
+A generated service that ports this release meets go-core v0.13.0's change to
+`EventKind.Raise`, which takes a trailing `event.RaiseOptions`; go-core's
+[Migrating from v0.12.0](https://github.com/standards-lab/go-core/blob/main/CHANGELOG.md#migrating-from-v0120) lists it.
+
 ### Changed
 
 - The go-core pin moves to v0.14.0 (from v0.12.0) and the go-web-sdk pin to v0.20.0 (from
@@ -568,7 +579,8 @@ depends on `github.com/standards-lab/go-core v0.1.0` and
   copies the subtree as a running service; the starter README carries the after-generation
   identity steps.
 
-[Unreleased]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.16.0...HEAD
+[Unreleased]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.17.0...HEAD
+[v0.17.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.16.0...template/v0.17.0
 [v0.16.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.15.0...template/v0.16.0
 [v0.15.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.14.0...template/v0.15.0
 [v0.14.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.13.0...template/v0.14.0
