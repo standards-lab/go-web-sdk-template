@@ -1,7 +1,6 @@
 package main
 
 import (
-	"io"
 	"os"
 
 	"github.com/standards-lab/go-core/process"
@@ -11,17 +10,17 @@ import (
 )
 
 func main() {
-	os.Exit(run(os.Stdout, os.Stderr))
+	os.Exit(run())
 }
 
-func run(stdout, stderr io.Writer) int {
+func run() int {
 	ctx, stop := process.SignalContext()
 	defer stop()
 
 	cfg, err := config.Load()
 	if err != nil {
-		return process.Fail(stderr, "config load failed", err)
+		return process.Fail(os.Stderr, "config load failed", err)
 	}
 
-	return app.New(cfg, stdout).Run(ctx, stderr)
+	return app.New(cfg, os.Stdout).Run(ctx, os.Stderr)
 }
