@@ -1,6 +1,4 @@
 .claude/plans/
-.claude/briefs/
-mise.local.toml
 
 secrets*.json
 
@@ -12,3 +10,6 @@ coverage.html
 go.work
 go.work.sum
 tmp/
+
+.agent/state/
+mise.local.toml

@@ -7,6 +7,39 @@ generated service starts its own changelog; this one records the template's.
 
 ## [Unreleased]
 
+## [v0.17.0] - 2026-11-28
+
+A generated service takes the organization's layout, in which what a person reads stays apart
+from what an agent uses: unit tests sit in each package's `test/`, the check's sub-steps are
+agent tasks in the `agent` profile, and `build` writes to `bin/`. The module depends on
+`github.com/standards-lab/go-core v0.14.0` and `github.com/standards-lab/go-web-sdk v0.20.0`.
+
+A generated service that ports this release meets go-core v0.13.0's change to
+`EventKind.Raise`, which takes a trailing `event.RaiseOptions`; go-core's
+[Migrating from v0.12.0](https://github.com/standards-lab/go-core/blob/main/CHANGELOG.md#migrating-from-v0120) lists it.
+
+### Changed
+
+- The go-core pin moves to v0.14.0 (from v0.12.0) and the go-web-sdk pin to v0.20.0 (from
+  v0.18.0); nothing in the template changes.
+- CI's workflow runs `jdx/mise-action` v5.4.0 (from v5.2.10).
+- `mise.toml` pins marathon 0.25.0 (from 0.22.0).
+- Each package's unit tests move to its `test/` directory: `internal/app/test/` and
+  `internal/config/test/`.
+- `cmd/server` has no unit test: its config-load failure case, a start with an invalid `APP_*`
+  value exiting nonzero with `config load failed:` on stderr, moves to the integration tier.
+- The integration harness gains `integration.Run`, which runs the service until it exits and
+  returns its stdout, its stderr, and its exit code.
+- A person's tasks are `check`, `currency`, `upgrade`, `build`, `integration`, `fmt`, `tidy`, and
+  `serve`, every one inline, so a generated copy runs them without executable bits. `check` runs
+  `scripts/check.sh` and the step scripts under `scripts/check/`, and `upgrade` runs
+  `scripts/upgrade.sh`, both through `bash`.
+- `build` writes the service's commands to the git-ignored `bin/`.
+- The `agent` profile, `mise.agent.toml`, loaded where `MISE_ENV=agent` is set, holds the agent
+  tasks `test`, `vet`, and `lint`, each one step of the check.
+- `.claude/settings.json` sets `MISE_ENV=agent`, and `.gitignore` lists `.agent/state/` and
+  `mise.local.toml`.
+
 ## [v0.16.0] - 2026-11-21
 
 A generated service inherits the organization's development harness: its check runs marathon's
@@ -545,7 +578,8 @@ depends on `github.com/standards-lab/go-core v0.1.0` and
   copies the subtree as a running service; the starter README carries the after-generation
   identity steps.
 
-[Unreleased]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.16.0...HEAD
+[Unreleased]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.17.0...HEAD
+[v0.17.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.16.0...template/v0.17.0
 [v0.16.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.15.0...template/v0.16.0
 [v0.15.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.14.0...template/v0.15.0
 [v0.14.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.13.0...template/v0.14.0
