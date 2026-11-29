@@ -38,17 +38,22 @@ Each task wraps a plain command, so the repository works without mise:
 
 | Task | Command | What it does |
 |------|---------|--------------|
-| `mise run check` | build, vet, `gofmt -l`, `go fix -diff`, `go mod tidy -diff`, `go test -race`, `golangci-lint run`, `lint-context`, `lint-references` | The one read-only check, as CI runs it; the lints run at the project root and, when the project is nested in a git repository, at its top level |
+| `mise run check` | `bash scripts/check.sh` | The one read-only check, as CI runs it: build, vet, `gofmt -l`, `go fix -diff`, `go mod tidy -diff`, `go test -race`, and `golangci-lint run`, one step script each under `scripts/check/`, stopping at the first that fails; then `lint-context` and `lint-references` at the project root and, when the project is nested in a git repository, at its top level |
 | `mise run currency` | `bash scripts/currency.sh` | Report requirements, Go version, tools, and action pins behind their latest |
-| `mise run upgrade` | `go mod edit -go=<current minor> -toolchain=none`, `go get <direct>@latest`, `go mod tidy`, `mise upgrade --bump --local` | Upgrade the go directive, requirements, and tools, rewriting `go.mod` and `mise.toml` |
-| `mise run build` | `go build ./...` | Build the module |
-| `mise run vet` | `go vet -tags integration ./...` | Compile-check and vet, the integration suite included |
-| `mise run serve` | `go run ./cmd/server` | Run the service locally |
-| `mise run test` | `go test -race ./...` | Run the unit tier |
+| `mise run upgrade` | `bash scripts/upgrade.sh` | Upgrade the go directive, requirements, and tools, rewriting `go.mod` and `mise.toml` |
+| `mise run build` | `go build -o bin/ ./...` | Build the service's commands into the git-ignored `bin/` |
 | `mise run integration` | `go test -race -count=1 -tags integration ./integration/` | Run the integration tier against the built service |
 | `mise run fmt` | `gofmt -w .` | Format the source |
 | `mise run tidy` | `go mod tidy` | Reconcile module requirements |
-| `mise run lint` | `golangci-lint run --build-tags integration ./...` | Lint, the integration suite included |
+| `mise run serve` | `go run ./cmd/server` | Run the service locally |
+
+Every task is inline, and each script runs through `bash`, so a generated copy, whose files
+`gonew` writes without the executable bit, runs every task as it is.
+
+`test`, `vet`, and `lint`, the check's sub-steps, are agent tasks: `mise.agent.toml`, the `agent`
+profile, defines them, and mise loads it only where `MISE_ENV=agent` is set, which
+`.claude/settings.json` sets for Claude Code. Each runs one step script, so an agent runs one step
+of the check at a time.
 
 `lint-context` and `lint-references` are marathon's context and reference lints, which `mise.toml`
 pins from `standards-lab/claude-plugins`; `lint-references` reads the repository's files through
@@ -65,9 +70,13 @@ SDKs ship for the purpose (go-core's `process/processtest`, go-web-sdk's `webtes
 merge to main and on demand, below the per-PR rate by design; a release is cut only from a main
 whose run has passed.
 
-Tests are black-box: golangci-lint's `testpackage` keeps every test in its package's `_test`
-package, driving the exported API. `export_test.go` is the one white-box file allowed, and only
-to export a clock or probe hook the API cannot reach deterministically.
+Tests are black-box: a package's unit tests live in its `test/` directory
+(`internal/app/test/`, `internal/config/test/`), in the package's `_test` package, which
+golangci-lint's `testpackage` enforces, driving the exported API. `export_test.go` is the one
+white-box file allowed, and only to export a clock or probe hook the API cannot reach
+deterministically; it and the tests that use its hook stay beside the source. `cmd/server` has
+no unit tests: the integration tier runs it as a subprocess, including a start with an invalid
+configuration value, which exits nonzero.
 
 `internal/app`'s graph tests check the composition itself. Each `Nodes` field names its node
 (go-core's `graphtest.CheckNames`). A Build of the root set, `App.Roots` plus the lifecycle

@@ -62,9 +62,9 @@ repository. The repository-level principles below enhance the standard's:
 `template/` is the module a generated service copies, and development happens inside it. The
 root above it maintains the template: `context/` holds the capability map and the notes for
 planned work, this README documents it, `CHANGELOG.md` sources the `template/v*` release notes,
-and the CI workflow runs the checks inside `template/`. The template's `.gitignore` and CI
-workflow are separate copies of the root ones; a change to either copy is applied to the other in
-the same commit.
+and the CI workflow runs the checks inside `template/`. The template's `.gitignore`, CI
+workflow, and `.claude/settings.json` are separate copies of the root ones; a change to either
+copy is applied to the other in the same commit.
 
 A file added under `template/` keeps to generation's three constraints: it sits inside the
 subtree, survives the `gonew` path rewrite, and leaves the starter README's identity steps
@@ -78,10 +78,14 @@ mise trust && mise install
 mise run check
 ```
 
-`template/mise.toml` pins marathon's tools and carries the tasks: `check` (the one read-only
-check CI runs, ending with lint-context and lint-references in `template/` and at the repository
-root), `currency` (what trails its latest), `upgrade`, and the plain-command wrappers;
-`template/README.md` lists them.
+`template/mise.toml` pins marathon's tools and carries the person's tasks: `check` (the one
+read-only check CI runs, `bash scripts/check.sh`, whose steps sit under `template/scripts/check/`
+and which ends with lint-context and lint-references in `template/` and at the repository root),
+`currency` (what trails its latest), `upgrade`, `build` (into the git-ignored `bin/`), and the
+plain-command wrappers. `template/mise.agent.toml` is the `agent` profile, loaded where
+`MISE_ENV=agent` is set, as both `.claude/settings.json` files set it: it adds `test`, `vet`, and
+`lint`, each one step of the check. Every task is inline, so a generated copy runs them without
+the executable bits `gonew` drops. `template/README.md` lists them.
 
 ## License
 

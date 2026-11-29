@@ -14,6 +14,21 @@ generated service starts its own changelog; this one records the template's.
   `event.RaiseOptions`, which the template doesn't call.
 - CI's workflow runs `jdx/mise-action` v5.4.0 (from v5.2.10).
 - `mise.toml` pins marathon 0.25.0 (from 0.22.0).
+- Each package's unit tests move to its `test/` directory: `internal/app/test/` and
+  `internal/config/test/`.
+- `cmd/server` has no unit test: its config-load failure case, a start with an invalid `APP_*`
+  value exiting nonzero with `config load failed:` on stderr, moves to the integration tier,
+  whose harness gains `integration.Run`, which runs the service to its exit and returns its
+  output streams apart and its exit code.
+- A person's tasks are `check`, `currency`, `upgrade`, `build`, `integration`, `fmt`, `tidy`, and
+  `serve`, every one inline, so a generated copy runs them without executable bits. `check` runs
+  `scripts/check.sh` and the step scripts under `scripts/check/`, and `upgrade` runs
+  `scripts/upgrade.sh`, both through `bash`.
+- `build` writes the service's commands to the git-ignored `bin/`.
+- The `agent` profile, `mise.agent.toml`, loaded where `MISE_ENV=agent` is set, holds the agent
+  tasks `test`, `vet`, and `lint`, each one step of the check.
+- `.claude/settings.json` sets `MISE_ENV=agent`, and `.gitignore` lists `.agent/state/` and
+  `mise.local.toml`.
 
 ## [v0.16.0] - 2026-11-21
 
