@@ -7,6 +7,14 @@ generated service starts its own changelog; this one records the template's.
 
 ## [Unreleased]
 
+### Changed
+
+- The go-core pin moves to v0.14.0 (from v0.12.0) and the go-web-sdk pin to v0.20.0 (from
+  v0.18.0); nothing in the template changes. go-core v0.13.0 gives `EventKind.Raise` a trailing
+  `event.RaiseOptions`, which the template doesn't call.
+- CI's workflow runs `jdx/mise-action` v5.4.0 (from v5.2.10).
+- `mise.toml` pins marathon 0.25.0 (from 0.22.0).
+
 ## [v0.16.0] - 2026-11-21
 
 A generated service inherits the organization's development harness: its check runs marathon's
