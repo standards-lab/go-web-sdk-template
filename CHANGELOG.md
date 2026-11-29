@@ -21,16 +21,15 @@ A generated service that ports this release meets go-core v0.13.0's change to
 ### Changed
 
 - The go-core pin moves to v0.14.0 (from v0.12.0) and the go-web-sdk pin to v0.20.0 (from
-  v0.18.0); nothing in the template changes. go-core v0.13.0 gives `EventKind.Raise` a trailing
-  `event.RaiseOptions`, which the template doesn't call.
+  v0.18.0); nothing in the template changes.
 - CI's workflow runs `jdx/mise-action` v5.4.0 (from v5.2.10).
 - `mise.toml` pins marathon 0.25.0 (from 0.22.0).
 - Each package's unit tests move to its `test/` directory: `internal/app/test/` and
   `internal/config/test/`.
 - `cmd/server` has no unit test: its config-load failure case, a start with an invalid `APP_*`
-  value exiting nonzero with `config load failed:` on stderr, moves to the integration tier,
-  whose harness gains `integration.Run`, which runs the service to its exit and returns its
-  output streams apart and its exit code.
+  value exiting nonzero with `config load failed:` on stderr, moves to the integration tier.
+- The integration harness gains `integration.Run`, which runs the service until it exits and
+  returns its stdout, its stderr, and its exit code.
 - A person's tasks are `check`, `currency`, `upgrade`, `build`, `integration`, `fmt`, `tidy`, and
   `serve`, every one inline, so a generated copy runs them without executable bits. `check` runs
   `scripts/check.sh` and the step scripts under `scripts/check/`, and `upgrade` runs

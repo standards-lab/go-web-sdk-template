@@ -79,13 +79,13 @@ mise run check
 ```
 
 `template/mise.toml` pins marathon's tools and carries the person's tasks: `check` (the one
-read-only check CI runs, `bash scripts/check.sh`, whose steps sit under `template/scripts/check/`
-and which ends with lint-context and lint-references in `template/` and at the repository root),
-`currency` (what trails its latest), `upgrade`, `build` (into the git-ignored `bin/`), and the
-plain-command wrappers. `template/mise.agent.toml` is the `agent` profile, loaded where
-`MISE_ENV=agent` is set, as both `.claude/settings.json` files set it: it adds `test`, `vet`, and
-`lint`, each one step of the check. Every task is inline, so a generated copy runs them without
-the executable bits `gonew` drops. `template/README.md` lists them.
+read-only check CI runs, `bash scripts/check.sh`, which runs the step scripts under
+`template/scripts/check/`, then lint-context and lint-references in `template/` and at the
+repository root), `currency` (what trails its latest), `upgrade`, `build` (into the git-ignored
+`bin/`), and the plain-command wrappers. `template/mise.agent.toml`, the `agent` profile, adds
+`test`, `vet`, and `lint`, each one step of the check; mise loads it where `MISE_ENV=agent` is
+set, and both `.claude/settings.json` files set it. Every task is inline, so a generated copy
+runs them without the executable bits `gonew` drops. `template/README.md` lists them.
 
 ## License
 

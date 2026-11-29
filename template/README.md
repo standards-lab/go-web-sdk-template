@@ -34,7 +34,9 @@ Ctrl-C drains in-flight requests and exits with `server stopped`.
 
 ## Tasks
 
-Each task wraps a plain command, so the repository works without mise:
+Each task runs the command in its row. The plain commands work without mise. The scripts
+behind `check`, `currency`, and `upgrade` read the module list (`GO_MODULES`) and the project
+root (`MISE_PROJECT_ROOT`) that mise sets, so run those tasks through mise:
 
 | Task | Command | What it does |
 |------|---------|--------------|
@@ -47,13 +49,12 @@ Each task wraps a plain command, so the repository works without mise:
 | `mise run tidy` | `go mod tidy` | Reconcile module requirements |
 | `mise run serve` | `go run ./cmd/server` | Run the service locally |
 
-Every task is inline, and each script runs through `bash`, so a generated copy, whose files
-`gonew` writes without the executable bit, runs every task as it is.
+Every task is inline and runs its script through `bash`, so a generated copy runs every task
+even though `gonew` writes its files without the executable bit.
 
-`test`, `vet`, and `lint`, the check's sub-steps, are agent tasks: `mise.agent.toml`, the `agent`
-profile, defines them, and mise loads it only where `MISE_ENV=agent` is set, which
-`.claude/settings.json` sets for Claude Code. Each runs one step script, so an agent runs one step
-of the check at a time.
+The agent tasks `test`, `vet`, and `lint` each run one step script of the check.
+`mise.agent.toml`, the `agent` profile, defines them, and mise loads it only where
+`MISE_ENV=agent` is set; `.claude/settings.json` sets it for Claude Code.
 
 `lint-context` and `lint-references` are marathon's context and reference lints, which `mise.toml`
 pins from `standards-lab/claude-plugins`; `lint-references` reads the repository's files through
