@@ -24,7 +24,7 @@ list holds. The module depends on `github.com/standards-lab/go-core v0.15.0` and
   `upgrade` bumps the mise tools, then each module's go directive and requirements, with a
   tidy, then the action pins of the project's workflows and, when the project is nested, the
   git top level's, skipping a held pin.
-- `mise.toml`'s `[env]` carries `HOLDS`, the held pins, empty.
+- `mise.toml`'s `[env]` carries `HOLDS`, the list of held pins, empty.
 - CI's workflow runs `jdx/mise-action` v5.6.0 (from v5.4.0).
 - `mise.toml` pins marathon 0.27.0 (from 0.25.0), Go 1.27.5 (from 1.27.4), and golangci-lint
   2.16.0 (from 2.15.0).
@@ -42,8 +42,8 @@ A generated service that takes this release:
   `upgrade` runs `bash scripts/currency.sh upgrade`.
 - Adds `HOLDS` to `mise.toml`'s `[env]`: one `<item> <pin>: <reason>` line per pin it holds
   back, or none.
-- Meets go-web-sdk v0.22.0's `web.DecodeJSON`, which answers 400 to a body with invalid UTF-8
-  or an unpaired surrogate escape; a handler that accepted such a body now rejects it. The
+- Takes go-web-sdk v0.22.0, whose `web.DecodeJSON` answers 400 to a body with invalid UTF-8 or
+  an unpaired surrogate escape, so a handler that accepted such a body now rejects it. The
   [go-web-sdk CHANGELOG](https://github.com/standards-lab/go-web-sdk/blob/main/CHANGELOG.md)
   lists v0.21.0's and v0.22.0's other changes.
 

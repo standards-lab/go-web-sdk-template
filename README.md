@@ -86,8 +86,9 @@ repository root), `currency` (`bash scripts/currency.sh report`, what trails its
 holds, the action pins of `template/.github/` and the root's `.github/` included), `build` (into
 the git-ignored `bin/`), and the plain-command wrappers. `template/mise.agent.toml`, the `agent`
 profile, adds `test`, `vet`, and `lint`, each one step of the check; mise loads it where
-`MISE_ENV=agent` is set, and both `.claude/settings.json` files set it. Every task is inline, so a generated copy
-runs them without the executable bits `gonew` drops. `template/README.md` lists them.
+`MISE_ENV=agent` is set, and both `.claude/settings.json` files set it. Every task is inline, so
+a generated copy runs them without the executable bits `gonew` drops. `template/README.md` lists
+them.
 
 ## License
 
