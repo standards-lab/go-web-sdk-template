@@ -35,14 +35,15 @@ Ctrl-C drains in-flight requests and exits with `server stopped`.
 ## Tasks
 
 Each task runs the command in its row. The plain commands work without mise. The scripts
-behind `check`, `currency`, and `upgrade` read the module list (`GO_MODULES`) and the project
-root (`MISE_PROJECT_ROOT`) that mise sets, so run those tasks through mise:
+behind `check`, `currency`, and `upgrade` read the module list (`GO_MODULES`), the held pins
+(`HOLDS`), and the project root (`MISE_PROJECT_ROOT`) that mise sets, so run those tasks through
+mise:
 
 | Task | Command | What it does |
 |------|---------|--------------|
 | `mise run check` | `bash scripts/check.sh` | The one read-only check, as CI runs it: build, vet, `gofmt -l`, `go fix -diff`, `go mod tidy -diff`, `go test -race`, and `golangci-lint run`, one step script each under `scripts/check/`, stopping at the first that fails; then `lint-context` and `lint-references` at the project root and, when the project is nested in a git repository, at its top level |
-| `mise run currency` | `bash scripts/currency.sh` | Report requirements, Go version, tools, and action pins behind their latest |
-| `mise run upgrade` | `bash scripts/upgrade.sh` | Upgrade the go directive, requirements, and tools, rewriting `go.mod` and `mise.toml` |
+| `mise run currency` | `bash scripts/currency.sh report` | Report every mise tool, go directive, toolchain line, direct and tool requirement, and action pin behind its latest, a held one with its reason, exiting non-zero when any it reports is not held |
+| `mise run upgrade` | `bash scripts/currency.sh upgrade` | Bump the mise tools, then each module's go directive (with no toolchain line) and direct and tool requirements, with a tidy, then the action pins of the project's workflows and, when the project is nested, the git top level's, skipping a held pin; rewrites `mise.toml`, `go.mod`, `go.sum`, and the workflows |
 | `mise run build` | `go build -o bin/ ./...` | Build the service's commands into the git-ignored `bin/` |
 | `mise run integration` | `go test -race -count=1 -tags integration ./integration/` | Run the integration tier against the built service |
 | `mise run fmt` | `gofmt -w .` | Format the source |
@@ -51,6 +52,9 @@ root (`MISE_PROJECT_ROOT`) that mise sets, so run those tasks through mise:
 
 Every task is inline and runs its script through `bash`, so a generated copy runs every task
 even though `gonew` writes its files without the executable bit.
+
+`HOLDS`, in `mise.toml`'s `[env]`, lists the pins `currency` and `upgrade` hold back, one
+`<name> <pinned>: <reason>` line each; it starts empty.
 
 The agent tasks `test`, `vet`, and `lint` each run one step script of the check.
 `mise.agent.toml`, the `agent` profile, defines them, and mise loads it only where
