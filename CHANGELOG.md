@@ -7,6 +7,46 @@ generated service starts its own changelog; this one records the template's.
 
 ## [Unreleased]
 
+## [v0.18.0] - 2026-12-10
+
+A generated service takes the organization's shared currency script: `currency` and `upgrade`
+both run `scripts/currency.sh`, which reports or moves every trailing pin but one the `HOLDS`
+list holds. The module depends on `github.com/standards-lab/go-core v0.15.0` and
+`github.com/standards-lab/go-web-sdk v0.22.0`.
+
+### Changed
+
+- The go-core pin moves to v0.15.0 (from v0.14.0) and the go-web-sdk pin to v0.22.0 (from
+  v0.20.0); nothing in the template changes.
+- `currency` and `upgrade` run the shared `scripts/currency.sh` through `bash`, in its `report`
+  and `upgrade` modes. `currency` reports every mise tool, go directive, toolchain line, direct
+  and tool requirement, and action pin behind its latest, and a held one with its reason.
+  `upgrade` bumps the mise tools, then each module's go directive and requirements, with a
+  tidy, then the action pins of the project's workflows and, when the project is nested, the
+  git top level's, skipping a held pin.
+- `mise.toml`'s `[env]` carries `HOLDS`, the list of held pins, empty.
+- CI's workflow runs `jdx/mise-action` v5.6.0 (from v5.4.0).
+- `mise.toml` pins marathon 0.27.0 (from 0.25.0), Go 1.27.5 (from 1.27.4), and golangci-lint
+  2.16.0 (from 2.15.0).
+
+### Removed
+
+- `scripts/upgrade.sh`, which `scripts/currency.sh upgrade` replaces.
+
+### Migrating from v0.17.0
+
+A generated service that takes this release:
+
+- Replaces its `scripts/currency.sh` with the template's, deletes `scripts/upgrade.sh`, and
+  points its tasks at the script's modes: `currency` runs `bash scripts/currency.sh report` and
+  `upgrade` runs `bash scripts/currency.sh upgrade`.
+- Adds `HOLDS` to `mise.toml`'s `[env]`: one `<item> <pin>: <reason>` line per pin it holds
+  back, or none.
+- Takes go-web-sdk v0.22.0, whose `web.DecodeJSON` answers 400 to a body with invalid UTF-8 or
+  an unpaired surrogate escape, so a handler that accepted such a body now rejects it. The
+  [go-web-sdk CHANGELOG](https://github.com/standards-lab/go-web-sdk/blob/main/CHANGELOG.md)
+  lists v0.21.0's and v0.22.0's other changes.
+
 ## [v0.17.0] - 2026-11-28
 
 A generated service takes the organization's layout, in which what a person reads stays apart
@@ -578,7 +618,8 @@ depends on `github.com/standards-lab/go-core v0.1.0` and
   copies the subtree as a running service; the starter README carries the after-generation
   identity steps.
 
-[Unreleased]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.17.0...HEAD
+[Unreleased]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.18.0...HEAD
+[v0.18.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.17.0...template/v0.18.0
 [v0.17.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.16.0...template/v0.17.0
 [v0.16.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.15.0...template/v0.16.0
 [v0.15.0]: https://github.com/standards-lab/go-web-sdk-template/compare/template/v0.14.0...template/v0.15.0
