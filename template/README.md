@@ -54,7 +54,7 @@ Every task is inline and runs its script through `bash`, so a generated copy run
 even though `gonew` writes its files without the executable bit.
 
 `HOLDS`, in `mise.toml`'s `[env]`, lists the pins `currency` and `upgrade` hold back, one
-`<name> <pinned>: <reason>` line each; it starts empty.
+`<item> <pin>: <reason>` line each; it starts empty.
 
 The agent tasks `test`, `vet`, and `lint` each run one step script of the check.
 `mise.agent.toml`, the `agent` profile, defines them, and mise loads it only where
